@@ -2,7 +2,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { deleteKittyImage, getMaxKittyImageRows, isImageLine } from "./terminal-image.ts";
-import { SEGMENT_RESET, type TUI, TuiBase, type TuiStopOptions } from "./tui.ts";
+import { SEGMENT_RESET, stripTranscriptEntryMarkers, type TUI, TuiBase, type TuiStopOptions } from "./tui.ts";
 import { visibleWidth } from "./utils.ts";
 
 /** OSC 133 prompt markers at the start of a rendered line. Fullscreen uses them for prompt navigation. */
@@ -231,7 +231,7 @@ export class TuiMainScreen extends TuiBase implements TUI {
 			}
 			// Resolve fake cursors before compositing so overlays and line slicing see plain SGR codes.
 			// Drop OSC 133 markers: the terminal reads 133;A as a new shell prompt, which ends program status (OSC 7501).
-			lines[i] = this.resolveFakeCursor(raw.replace(OSC133_ZONE_PREFIX, ""));
+			lines[i] = this.resolveFakeCursor(stripTranscriptEntryMarkers(raw).replace(OSC133_ZONE_PREFIX, ""));
 			if (i < pureRows) lines[i] = this.prepareLine(lines[i]!, i, kittyRows);
 		}
 
